@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale.action_report_saleorder" model="ir.actions.report">
+        <field name="paperformat_id" ref="l10n_pe_edi_nubefact_ose.paperformat_invoice_pe_ose"/>
+    </record>
+
+    <record id="sale.action_report_pro_forma_invoice" model="ir.actions.report">
+        <field name="paperformat_id" ref="l10n_pe_edi_nubefact_ose.paperformat_invoice_pe_ose"/>
+    </record>
+</odoo>

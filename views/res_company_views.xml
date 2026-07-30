@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_cotizacion_boson" model="ir.ui.view">
+        <field name="name">res.company.form.cotizacion.boson</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="l10n_pe_edi_nubefact_ose.view_company_form_edi_nubefact"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='page_edi_nubefact_ose']" position="inside">
+                <group string="Textos de Cotizacion">
+                    <group>
+                        <field name="invoice_terms_note"/>
+                        <field name="invoice_payment_observation"/>
+                    </group>
+                    <group>
+                        <field name="invoice_bank_law_note"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_saleorder_document_boson" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//t[@t-call='web.external_layout']" position="replace">
+            <t t-call="web.html_container">
+                <t t-set="doc" t-value="doc.with_context(lang=doc.partner_id.lang)"/>
+                <t t-set="forced_vat" t-value="doc.fiscal_position_id.foreign_vat"/>
+                <t t-set="is_proforma" t-value="env.context.get('proforma', False)"/>
+                <t t-set="partner" t-value="doc.partner_invoice_id or doc.partner_id"/>
+                <t t-set="taxes" t-value="doc._get_report_tax_breakdown()"/>
+                <t t-set="banks" t-value="doc._get_report_bank_accounts()"/>
+                <t t-set="lines_to_report" t-value="doc._get_order_lines_to_report()"/>
+                <t t-set="doc_title" t-value="'PROFORMA' if is_proforma else ('COTIZACION' if doc.state in ('draft', 'sent') else 'PEDIDO DE VENTA')"/>
+                <t t-set="display_number" t-value="doc._get_report_display_number()"/>
+                <t t-set="accent" t-value="doc.company_id._get_report_accent_color()"/>
+
+                <style>
+                    @font-face {
+                        font-family: "BosonOpenSans";
+                        src: url("/web/static/fonts/google/Open_Sans/Open_Sans-Regular.ttf") format("truetype");
+                        font-weight: 400;
+                        font-style: normal;
+                    }
+                    @font-face {
+                        font-family: "BosonOpenSans";
+                        src: url("/web/static/fonts/google/Open_Sans/Open_Sans-SemiBold.ttf") format("truetype");
+                        font-weight: 600;
+                        font-style: normal;
+                    }
+                    @font-face {
+                        font-family: "BosonOpenSans";
+                        src: url("/web/static/fonts/google/Open_Sans/Open_Sans-Bold.ttf") format("truetype");
+                        font-weight: 700;
+                        font-style: normal;
+                    }
+                    .boson-pe-quote { font-size: 11.7px; color: #111; font-family: "BosonOpenSans", "Open Sans", Arial, Helvetica, sans-serif; font-weight: 400; line-height: 1.28; padding: 0 16px 20px 16px; box-sizing: border-box; position: relative; min-height: auto; }
+                    .boson-pe-quote strong, .boson-pe-quote b, .boson-pe-quote th { font-weight: 600; }
+                    .boson-pe-quote .boson-grid { width: 100%; border-collapse: collapse; }
+                    .boson-pe-quote .boson-grid td, .boson-pe-quote .boson-grid th { border: 1px solid #000; padding: 6px 7px; vertical-align: top; }
+                    .boson-pe-quote .boson-no-border td, .boson-pe-quote .boson-no-border th { border: 0; padding: 0; }
+                    .boson-pe-quote .boson-sales-box td, .boson-pe-quote .boson-sales-box th { border-color: <t t-out="accent"/>; }
+                    .boson-pe-quote .boson-title-box { border: 0; min-height: 90px; padding: 12px 10px; text-align: center; background: <t t-out="accent"/>; color: #fff; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+                    .boson-pe-quote .boson-title-box * { color: #fff; }
+                    .boson-pe-quote .boson-doc-ruc { font-size: 12px; font-weight: 600; letter-spacing: 0.5px; opacity: 0.9; }
+                    .boson-pe-quote .boson-company-name { font-size: 18px; font-weight: 600; letter-spacing: 0; }
+                    .boson-pe-quote .boson-doc-title { font-size: 18px; font-weight: 600; }
+                    .boson-pe-quote .boson-doc-number { font-size: 26px; font-weight: 700; letter-spacing: 0.6px; }
+                    .boson-pe-quote .boson-section-title { font-weight: 600; margin-bottom: 8px; font-size: 13px; }
+                    .boson-pe-quote .boson-page-footer { position: fixed; left: 0; right: 0; bottom: 8px; text-align: center; }
+                    .boson-pe-quote .boson-small { font-size: 11.1px; font-weight: 400; }
+                    .boson-pe-quote .boson-right { text-align: right; }
+                    .boson-pe-quote .boson-center { text-align: center; }
+                    .boson-pe-quote .boson-top { vertical-align: top; }
+                    .boson-pe-quote .boson-mt { margin-top: 14px; }
+                    .boson-pe-quote .boson-summary { border: 1px solid #dcdcdc; }
+                    .boson-pe-quote .boson-summary td { border: 1px solid #dcdcdc; padding: 4px 6px; font-size: 11.4px; font-family: Arial, Helvetica, sans-serif; }
+                    .boson-pe-quote .boson-summary td:first-child { font-weight: 600; background: #e3e3e3; }
+                    .boson-pe-quote .boson-summary td:last-child { text-align: right; }
+                    .boson-pe-quote .boson-legend { margin-top: 12px; font-size: 12px; }
+                    .boson-pe-quote .boson-green-box { border: 0.6px solid #8f8f8f; }
+                    .boson-pe-quote .boson-green-table { border: 1px solid #dcdcdc; }
+                    .boson-pe-quote .boson-green-table td, .boson-pe-quote .boson-green-table th { border: 1px solid #dcdcdc; }
+                    .boson-pe-quote .boson-green-header { background: #e3e3e3; font-weight: 600; }
+                    .boson-pe-quote .boson-info-wrap { font-size: 11.6px; line-height: 1.22; font-family: Arial, Helvetica, sans-serif; }
+                    .boson-pe-quote .boson-info-wrap td, .boson-pe-quote .boson-info-wrap span, .boson-pe-quote .boson-info-wrap div { font-size: 11.6px; line-height: 1.22; font-family: Arial, Helvetica, sans-serif; }
+                    .boson-pe-quote .boson-info-table td { padding: 1px 4px 1px 0; vertical-align: top; }
+                    .boson-pe-quote .boson-info-box-cell { border: 1px solid <t t-out="accent"/>; padding: 9px 11px; }
+                    .boson-pe-quote .boson-info-box-cell .boson-no-border td, .boson-pe-quote .boson-info-box-cell .boson-no-border th { border: 0; }
+                    .boson-pe-quote .boson-info-label { font-weight: 600; white-space: nowrap; letter-spacing: 0; }
+                    .boson-pe-quote .boson-info-value { font-weight: 400; }
+                    .boson-pe-quote .boson-company-logo { max-height: 190px; max-width: 390px; }
+                    .boson-pe-quote .boson-product-table { font-family: Arial, Helvetica, sans-serif; }
+                    .boson-pe-quote .boson-product-table th { font-size: 12.3px; font-weight: 700; color: #fff; background: <t t-out="accent"/>; border: 1px solid <t t-out="accent"/>; }
+                    .boson-pe-quote .boson-product-table td { font-size: 12.1px; font-weight: 400; border: 1px solid <t t-out="accent"/>; padding: 8px 9px; }
+                    .boson-pe-quote .boson-amount-hint { margin: 6px 0 10px 0; text-align: right; color: <t t-out="accent"/>; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+                    .boson-pe-quote .boson-line-amount { font-weight: 700; font-size: 13.6px; }
+                    .boson-pe-quote .boson-product-desc { line-height: 1.5; white-space: pre-line; font-size: 12.3px; }
+                    .boson-pe-quote .boson-qty-stack { line-height: 1.35; font-size: 12.1px; }
+                    .boson-pe-quote .boson-line-section td { background: #e3e3e3; font-weight: 700; }
+                    .boson-pe-quote .boson-line-note td { font-style: italic; }
+                </style>
+
+                <div class="page boson-pe-quote">
+                    <table class="boson-no-border" style="width:100%;">
+                        <tr>
+                            <td style="width:57%; padding-right: 8px;" class="boson-top">
+                                <div style="display:flex; align-items:flex-start; gap: 12px;">
+                                    <img t-if="doc.company_id.logo" t-att-src="image_data_uri(doc.company_id.logo)" class="boson-company-logo"/>
+                                    <div style="margin-top: 10px;">
+                                        <div class="boson-company-name" t-out="doc.company_id.name"/>
+                                        <div class="boson-small" style="font-size: 13px; margin: 5px 0 7px 0;"><strong>R.U.C.</strong>: <span t-out="doc.company_id.vat or ''"/></div>
+                                        <div class="boson-small" t-if="doc.company_id.partner_id.street"><strong>Direccion</strong>: <span t-out="' '.join(filter(None, [doc.company_id.partner_id.street, doc.company_id.partner_id.street2 or '']))"/></div>
+                                        <div class="boson-small" t-if="doc.company_id.email"><strong>Email</strong>: <span t-out="doc.company_id.email"/></div>
+                                        <div class="boson-small" t-if="doc.company_id.website"><strong>Web</strong>: <span t-out="doc.company_id.website"/></div>
+                                        <div class="boson-small" t-if="doc.company_id.phone"><strong>Telefono</strong>: <span t-out="doc.company_id.phone"/></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="width:43%; padding-left: 6px;" class="boson-top">
+                                <div class="boson-title-box">
+                                    <div class="boson-doc-ruc" t-if="doc.company_id.vat">RUC <span t-out="doc.company_id.vat"/></div>
+                                    <div class="boson-doc-title" t-out="doc_title"/>
+                                    <div class="boson-doc-number">N° <span t-out="display_number"/></div>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table class="boson-grid boson-mt boson-sales-box" style="width:100%;">
+                        <tr>
+                            <td class="boson-info-wrap boson-info-box-cell">
+                                <table class="boson-no-border" style="width:100%;">
+                                    <tr>
+                                        <td style="width:55%; padding-right: 14px;" class="boson-top">
+                                            <table class="boson-no-border boson-info-table" style="width:100%;">
+                                                <tr><td class="boson-info-label" style="width:26%;">Senor(es)</td><td class="boson-info-value" t-out="partner.name or ''"/></tr>
+                                                <tr><td class="boson-info-label"><span t-out="doc._get_report_partner_document_label()"/></td><td class="boson-info-value" t-out="partner.vat or ''"/></tr>
+                                                <tr><td class="boson-info-label">Direccion</td><td class="boson-info-value" t-out="' '.join(filter(None, [partner.street or '', partner.street2 or '', partner.city or '', partner.state_id.name or '', partner.country_id.name or '']))"/></tr>
+                                                <tr><td class="boson-info-label">Fecha</td><td class="boson-info-value"><span t-field="doc.date_order" t-options='{"widget": "date"}'/></td></tr>
+                                                <tr><td class="boson-info-label">Telefono</td><td class="boson-info-value" t-out="partner.phone or partner.mobile or ''"/></tr>
+                                            </table>
+                                        </td>
+                                        <td style="width:45%;" class="boson-top">
+                                            <table class="boson-no-border boson-info-table" style="width:100%;">
+                                                <tr><td class="boson-info-label" style="width:45%;">Moneda</td><td class="boson-info-value" t-out="doc.currency_id.name or ''"/></tr>
+                                                <tr><td class="boson-info-label">Validez</td><td class="boson-info-value"><span t-field="doc.validity_date"/></td></tr>
+                                                <tr><td class="boson-info-label">Vendedor</td><td class="boson-info-value" t-out="doc.user_id.name or ''"/></tr>
+                                                <tr><td class="boson-info-label">Orden de Compra</td><td class="boson-info-value" t-out="doc.client_order_ref or ''"/></tr>
+                                                <tr t-if="doc._fields.get('x_studio_proyecto')"><td class="boson-info-label">Proyecto</td><td class="boson-info-value" t-out="doc.x_studio_proyecto or ''"/></tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div class="boson-amount-hint">Montos base expresados sin IGV en el detalle</div>
+                    <table class="boson-grid boson-mt boson-product-table" style="margin-bottom: 26px;">
+                        <thead>
+                            <tr>
+                                <th>Descripcion</th>
+                                <th class="boson-center" style="width:14%;">Cantidad</th>
+                                <th class="boson-center" style="width:16%;">Precio Unit.</th>
+                                <th class="boson-center" style="width:16%;">Importe Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="lines_to_report" t-as="line">
+                                <tr t-if="not line.display_type and line.product_type != 'combo' and not line.is_downpayment">
+                                    <td class="boson-product-desc"><span t-out="doc._get_report_line_description(line)"/></td>
+                                    <td class="boson-center boson-qty-stack">
+                                        <div><span t-field="line.product_uom_qty"/></div>
+                                        <div class="boson-small" t-out="line.product_uom.name or 'Unidad'"/>
+                                    </td>
+                                    <td class="boson-right"><span t-out="doc._get_report_line_unit_price(line)" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                    <td class="boson-right boson-line-amount"><span t-field="line.price_subtotal"/></td>
+                                </tr>
+                                <tr t-elif="line.display_type == 'line_section' or line.product_type == 'combo'" class="boson-line-section">
+                                    <td colspan="4"><span t-field="line.name"/></td>
+                                </tr>
+                                <tr t-elif="line.display_type == 'line_note'" class="boson-line-note">
+                                    <td colspan="4"><span t-field="line.name"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <table class="boson-no-border boson-mt" style="width:100%;">
+                        <tr>
+                            <td style="width:58%; padding-right: 10px;" class="boson-top">
+                                <div class="boson-section-title">Observaciones</div>
+                                <table class="boson-grid boson-green-box">
+                                    <tr>
+                                        <td>
+                                            <div t-if="doc.note">
+                                                <strong>Nota:</strong><br/>
+                                                <div t-field="doc.note"/>
+                                            </div>
+                                            <div class="boson-small boson-mt" t-if="doc.company_id.invoice_bank_law_note"><strong t-out="doc.company_id.invoice_bank_law_note"/></div>
+                                            <div t-if="banks" style="padding: 6px 8px 0 8px;">
+                                                <table class="boson-grid boson-green-table boson-small" style="margin:0; width:100%;">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="boson-green-header">Banco</th>
+                                                            <th class="boson-green-header">Tipo de cuenta</th>
+                                                            <th class="boson-green-header">N° de cuenta</th>
+                                                            <th class="boson-green-header">Codigo cuenta interbancario</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr t-foreach="banks" t-as="bank">
+                                                            <td t-out="bank.bank_name"/>
+                                                            <td t-out="bank.account_type"/>
+                                                            <td t-out="bank.account_number"/>
+                                                            <td t-out="bank.interbank_code or '-'"/>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <div class="boson-small boson-mt" t-if="doc.company_id.invoice_payment_observation" t-esc="doc.company_id.invoice_payment_observation"/>
+                                            <div class="boson-small boson-mt" t-if="doc.company_id.invoice_terms_note">
+                                                <strong>Terminos y condiciones:</strong><br/>
+                                                <span t-esc="doc.company_id.invoice_terms_note"/>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                            <td style="width:42%;" class="boson-top">
+                                <table class="boson-grid boson-summary" style="width:100%;">
+                                    <tr><td>Oper. Gravadas</td><td><span t-out="taxes['gravadas']" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td></tr>
+                                    <tr><td>Total Inafectas</td><td><span t-out="taxes['inafectas']" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td></tr>
+                                    <tr><td>Oper. Exoneradas</td><td><span t-out="taxes['exoneradas']" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td></tr>
+                                    <tr><td>Descuentos</td><td><span t-out="taxes['descuentos']" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td></tr>
+                                    <tr><td>IGV</td><td><span t-out="taxes['igv']" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td></tr>
+                                    <tr><td>Oper. Gratuitas</td><td><span t-out="taxes['gratuitas']" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td></tr>
+                                    <tr><td>Otros impuestos</td><td><span t-out="taxes['otros_impuestos']" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td></tr>
+                                    <tr><td>Importe Total</td><td><span t-out="taxes['total']" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td></tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div class="boson-legend">
+                        <div><strong>SON:</strong></div>
+                        <div t-out="doc._get_report_total_words().upper()"/>
+                        <div class="boson-mt" t-if="is_proforma">Documento emitido como proforma.</div>
+                        <div class="boson-mt" t-elif="doc.state in ('draft', 'sent')">Documento emitido como cotizacion.</div>
+                        <div class="boson-mt" t-else="">Documento emitido como pedido de venta.</div>
+                    </div>
+
+                    <!-- Ancla para sale_management.report_saleorder_document_inherit_sale_management -->
+                    <div name="signature" class="oe_structure boson-mt"/>
+                </div>
+            </t>
+        </xpath>
+    </template>
+</odoo>
